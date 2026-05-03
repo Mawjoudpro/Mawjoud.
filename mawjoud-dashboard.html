@@ -1,0 +1,972 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mawjoud · Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0908;--bg1:#13100e;--bg2:#1a1612;--bg3:#221d18;
+  --ln:#2b2520;--ln2:#1f1a16;
+  --gold:#c8a45e;--gold2:#dabb7a;--gsoft:#7c6336;
+  --gtint:rgba(200,164,94,.12);--gtint2:rgba(200,164,94,.06);
+  --em:#25d366;--etint:rgba(37,211,102,.12);
+  --tx:#f5f1e8;--tx2:#a8a094;--tx3:#6b6258;--tx4:#403c37;
+  --red:#d97757;
+  --sf:'Fraunces',Georgia,serif;--ss:'Manrope',Arial,sans-serif;
+  --nav-h:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--ss);background:var(--bg);color:var(--tx);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+/* ===== TOPBAR ===== */
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;
+  background:var(--bg1);
+  border-bottom:1px solid var(--ln2);
+  flex-shrink:0;
+  position:relative;z-index:10;
+}
+.brand{display:flex;align-items:center;gap:9px}
+.bmark{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#dabb7a,#9a7a3f);display:grid;place-items:center;font-family:var(--sf);font-weight:600;color:#1a1208;font-size:16px}
+.bname{font-family:var(--sf);font-size:17px;font-weight:500}
+.bname span{color:var(--gold)}
+.tsp{flex:1}
+.salon-info{text-align:right}
+.sname{font-size:13px;font-weight:600;color:var(--tx)}
+.smeta{font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:5px;justify-content:flex-end;margin-top:1px}
+.dot{width:3px;height:3px;border-radius:50%;background:var(--tx4)}
+.spill{display:inline-flex;align-items:center;gap:4px;background:var(--etint);border:1px solid rgba(37,211,102,.25);color:#7ee0a3;font-size:10px;font-weight:600;padding:1px 6px;border-radius:12px}
+.ldot{width:5px;height:5px;border-radius:50%;background:var(--em);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%{box-shadow:0 0 0 5px rgba(37,211,102,0)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.ibtn{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx2);cursor:pointer;position:relative}
+.ibtn svg{width:15px;height:15px}
+.ibtn .ping{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg1)}
+
+/* ===== KPI STRIP ===== */
+.kpis{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--ln2);
+  border-bottom:1px solid var(--ln2);
+  flex-shrink:0;
+}
+.kpi{background:var(--bg);padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+.klbl{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);font-weight:600}
+.kval{font-family:var(--sf);font-size:20px;font-weight:500;line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;gap:3px}
+.kval .u{font-family:var(--ss);font-size:10px;font-weight:500;color:var(--tx3)}
+.ktr{font-size:10px;font-weight:500;color:var(--tx2)}
+.ktr.up{color:#7ee0a3}
+
+/* ===== PAGE HOST ===== */
+.ph{flex:1;overflow-y:auto;position:relative;display:flex;flex-direction:column}
+.ph::-webkit-scrollbar{width:0}
+.pg{display:none;flex-direction:column}
+.pg.active{display:flex}
+
+/* ===== BOTTOM NAV ===== */
+.bnav{
+  display:flex;align-items:stretch;
+  background:var(--bg1);
+  border-top:1px solid var(--ln2);
+  height:var(--nav-h);
+  flex-shrink:0;
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.bni{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;cursor:pointer;color:var(--tx3);transition:.15s;
+  font-size:10px;font-weight:500;position:relative;
+}
+.bni.active{color:var(--gold2)}
+.bni svg{width:20px;height:20px;opacity:.7}
+.bni.active svg{opacity:1}
+.bni .bni-dot{
+  position:absolute;top:8px;right:calc(50% - 14px);
+  width:6px;height:6px;border-radius:50%;background:var(--em);
+  box-shadow:0 0 0 2px var(--bg1);
+}
+
+/* ===== AGENDA ===== */
+.ag-head{
+  padding:14px 16px 12px;
+  border-bottom:1px solid var(--ln2);
+  background:var(--bg);
+  flex-shrink:0;
+  position:sticky;top:0;z-index:5;
+}
+.ag-head-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.ag-title{font-family:var(--sf);font-size:19px;font-weight:500;letter-spacing:-.015em}
+.ag-sub{font-size:11.5px;color:var(--tx3)}
+.badd{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1a1208;font-size:12px;font-weight:700;padding:8px 14px;border-radius:8px}
+.badd svg{width:12px;height:12px}
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--ln);border-radius:8px;padding:3px;gap:0}
+.tab{font-size:12px;font-weight:500;padding:5px 14px;border-radius:5px;color:var(--tx2);cursor:pointer;transition:.15s;flex:1;text-align:center}
+.tab.active{background:var(--bg3);color:var(--tx)}
+
+/* ===== DAY VIEW ===== */
+.vw{display:none;padding:6px 16px 20px}
+.vw.active{display:block}
+.tl{display:grid;grid-template-columns:46px 1fr}
+.hl{font-size:10.5px;color:var(--tx3);font-weight:500;padding-top:5px;padding-right:10px;text-align:right;border-top:1px solid var(--ln2);min-height:72px}
+.hl:first-child{border-top:none}
+.sc{padding:3px 0;border-top:1px solid var(--ln2)}
+.sc:first-of-type{border-top:none}
+.rdv{
+  background:var(--bg2);border:1px solid var(--ln);border-left:3px solid var(--gold);
+  border-radius:9px;padding:9px 11px;margin-bottom:4px;
+  display:flex;align-items:center;gap:10px;cursor:pointer;transition:.15s;position:relative;
+}
+.rdv:active{background:var(--bg3)}
+.rdvt{font-size:12px;font-weight:600;min-width:50px;flex-shrink:0}
+.rdvt small{display:block;font-size:10px;font-weight:400;color:var(--tx3)}
+.rdvc{flex:1;min-width:0}
+.rdvn{font-size:13px;font-weight:600;margin-bottom:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tvip{font-size:9px;font-weight:700;letter-spacing:.08em;background:var(--gtint);color:var(--gold2);padding:1px 5px;border-radius:4px;border:1px solid rgba(200,164,94,.25)}
+.rdvs{font-size:11px;color:var(--tx2)}
+.rdvp{font-family:var(--sf);font-size:15px;font-weight:500;flex-shrink:0}
+.rdvp .u{font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:1px}
+.rdv.ai{border-left-color:var(--em)}
+.aif{display:inline-flex;align-items:center;font-size:9px;font-weight:600;background:var(--etint);color:#7ee0a3;padding:1px 5px;border-radius:4px;border:1px solid rgba(37,211,102,.25)}
+.rdv.nw::after{content:"NEW";position:absolute;top:-6px;right:10px;font-size:8px;font-weight:700;letter-spacing:.1em;background:var(--em);color:#062714;padding:1px 6px;border-radius:5px}
+.rdv.nw{animation:nglow 3s ease-out 1}
+@keyframes nglow{0%{box-shadow:0 0 0 0 rgba(37,211,102,.4)}100%{box-shadow:0 0 0 0 rgba(37,211,102,0)}}
+.eslot{border:1px dashed var(--ln);border-radius:8px;padding:8px 11px;font-size:11px;color:var(--tx3);margin-bottom:4px;cursor:pointer}
+.pause{background:repeating-linear-gradient(45deg,var(--bg1),var(--bg1) 5px,transparent 5px,transparent 10px);border:1px solid var(--ln2);border-radius:8px;padding:10px;text-align:center;font-size:11px;color:var(--tx3);margin-bottom:4px}
+.nowl{position:absolute;left:34px;right:0;height:2px;background:var(--red);pointer-events:none}
+.nowl::before{content:"";position:absolute;left:0;top:-4px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+.nowl::after{content:"MAINTENANT";position:absolute;left:10px;top:-9px;font-size:8px;font-weight:700;letter-spacing:.1em;color:var(--red);background:var(--bg);padding:1px 5px;border-radius:4px}
+
+/* ===== WEEK VIEW ===== */
+.vw-wk{padding:12px 0 20px;overflow-x:auto}
+.wscroll{min-width:600px;padding:0 16px}
+.wg{display:grid;grid-template-columns:44px repeat(7,1fr);border:1px solid var(--ln2);border-radius:10px;overflow:hidden;background:var(--bg1)}
+.wh{padding:7px 4px;text-align:center;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);font-weight:600;border-bottom:1px solid var(--ln2);border-right:1px solid var(--ln2);background:var(--bg1)}
+.wh:last-child{border-right:none}
+.wh.td{color:var(--gold)}
+.wh .dn{display:block;font-size:14px;font-family:var(--sf);font-weight:500;color:var(--tx);margin-top:1px;text-transform:none}
+.wh.td .dn{color:var(--gold2)}
+.wh.fst{background:transparent}
+.wt{font-size:10px;color:var(--tx3);text-align:right;padding:4px 6px 0 0;border-right:1px solid var(--ln2)}
+.wc{border-bottom:1px solid var(--ln2);border-right:1px solid var(--ln2);min-height:44px;padding:2px}
+.wc:last-of-type{border-right:none}
+.wr{font-size:9px;background:var(--bg2);border:1px solid var(--ln);border-left:2px solid var(--gold);border-radius:3px;padding:2px 4px;margin-bottom:2px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.wr.ai{border-left-color:var(--em)}
+.wr strong{font-weight:600;color:var(--tx);display:block;font-size:8.5px}
+.wr span{color:var(--tx2)}
+
+/* ===== MONTH VIEW ===== */
+.vw-mo{padding:12px 16px 20px}
+.mhrow{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.moh{text-align:center;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600;padding:4px 0}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.mc{aspect-ratio:.9;background:var(--bg1);border:1px solid var(--ln2);border-radius:7px;padding:6px 7px;display:flex;flex-direction:column;cursor:pointer;transition:.15s;position:relative}
+.mc:active{background:var(--bg2)}
+.mc.mt{opacity:.3;cursor:default}
+.mc.td{border-color:var(--gold);background:var(--gtint2)}
+.mn{font-family:var(--sf);font-size:15px;font-weight:500;line-height:1}
+.mc.td .mn{color:var(--gold2)}
+.ml{display:flex;gap:2px;margin-top:auto;flex-wrap:wrap}
+.lb{height:3px;border-radius:2px;background:var(--gold);flex:1;min-width:6px;max-width:11px;opacity:.7}
+.lb.ai{background:var(--em);opacity:.85}
+.mct{font-size:9px;color:var(--tx3)}
+.mc.td .mct{color:var(--gold)}
+
+/* ===== AI PANEL (in agenda) ===== */
+.ai-section{
+  background:var(--bg1);
+  border-top:1px solid var(--ln2);
+  flex-shrink:0;
+  display:flex;flex-direction:column;
+}
+.aih{padding:12px 16px 10px;border-bottom:1px solid var(--ln2);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.waico{width:32px;height:32px;border-radius:50%;background:var(--em);display:grid;place-items:center;position:relative;flex-shrink:0}
+.waico::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--em);opacity:.4;animation:war 2.4s infinite}
+@keyframes war{0%{transform:scale(.85);opacity:.5}100%{transform:scale(1.4);opacity:0}}
+.waico svg{width:16px;height:16px;color:#062714}
+.ait{font-size:13px;font-weight:600}
+.ais{font-size:10px;color:#7ee0a3;display:flex;align-items:center;gap:4px}
+.aitg{margin-left:auto;width:32px;height:18px;background:var(--em);border-radius:9px;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.aitg::after{content:"";position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:.2s}
+.aitg.off{background:var(--bg3)}
+.aitg.off::after{right:16px}
+.aist{display:flex;gap:6px;padding:10px 16px;border-bottom:1px solid var(--ln2);flex-shrink:0}
+.ast{background:var(--bg2);border:1px solid var(--ln2);border-radius:7px;padding:7px 10px;flex:1}
+.asl{font-size:9px;color:var(--tx3);letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-bottom:1px}
+.asv{font-family:var(--sf);font-size:16px;font-weight:500}
+.conv{padding:10px 16px 16px;display:flex;flex-direction:column;gap:8px}
+.mmeta{font-size:10px;color:var(--tx3);text-align:center;margin:3px 0}
+.bbl{max-width:85%;padding:8px 12px;border-radius:12px;font-size:12.5px;line-height:1.4;position:relative}
+.bbl.cl{background:var(--bg3);border-bottom-left-radius:3px;align-self:flex-start}
+.bbl.cl::before{content:"Akram";position:absolute;top:-13px;left:2px;font-size:9.5px;color:var(--tx3);font-weight:500}
+.bbl.ai{background:var(--em);color:#062714;border-bottom-right-radius:3px;align-self:flex-end;font-weight:500}
+.bbl.ai::before{content:"Mawjoud IA";position:absolute;top:-13px;right:2px;font-size:9.5px;color:var(--gold2);font-weight:600}
+.bbl .t{display:block;font-size:9px;margin-top:2px;opacity:.6}
+.bbl.ai .t{color:#0a3a1c}
+.ccard{background:rgba(37,211,102,.08);border:1px solid rgba(37,211,102,.3);border-radius:9px;padding:9px 11px;align-self:flex-end;max-width:85%;display:flex;align-items:center;gap:8px}
+.ccard svg{width:17px;height:17px;color:var(--em);flex-shrink:0}
+.cct strong{font-weight:600;display:block;font-size:12px;color:var(--tx)}
+.cct small{color:var(--tx3);font-size:11px}
+.typing{align-self:flex-start;background:var(--bg3);border-radius:12px;border-bottom-left-radius:3px;padding:8px 12px;display:flex;gap:3px}
+.typing i{width:4px;height:4px;border-radius:50%;background:var(--tx3);animation:typ 1.3s infinite}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
+@keyframes typ{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+
+/* ===== OTHER PAGES ===== */
+.ph2{padding:18px 16px 12px;border-bottom:1px solid var(--ln2);background:var(--bg);position:sticky;top:0;z-index:5;flex-shrink:0}
+.ptl{font-family:var(--sf);font-size:22px;font-weight:500;letter-spacing:-.015em;margin-bottom:2px}
+.psub{font-size:12px;color:var(--tx3)}
+.pb{padding:14px 16px 24px;flex:1}
+
+/* CLIENTS */
+.ctb{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sinp{flex:1;min-width:180px;background:var(--bg2);border:1px solid var(--ln);padding:8px 12px;border-radius:8px;color:var(--tx);font-size:13px;font-family:inherit}
+.sinp:focus{outline:none;border-color:var(--gsoft)}
+.fch{font-size:11px;background:var(--bg2);border:1px solid var(--ln);color:var(--tx2);padding:5px 10px;border-radius:14px;cursor:pointer;white-space:nowrap}
+.fch.active{background:var(--gtint);color:var(--gold2);border-color:var(--gsoft)}
+.clist{display:flex;flex-direction:column;gap:1px;background:var(--ln2);border:1px solid var(--ln2);border-radius:10px;overflow:hidden}
+.cr{background:var(--bg1);padding:12px 14px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:background .15s}
+.cr:active{background:var(--bg2)}
+.cav{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#3b2d1c,#1a130a);display:grid;place-items:center;font-family:var(--sf);font-weight:600;font-size:13px;color:var(--gold2);border:1px solid var(--gsoft);flex-shrink:0}
+.ci{flex:1;min-width:0}
+.cn{font-weight:600;font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:2px}
+.cs{font-size:11.5px;color:var(--tx2)}
+.cs strong{color:var(--tx);font-weight:600}
+.ct{font-size:9px;font-weight:700;letter-spacing:.06em;padding:2px 6px;border-radius:4px;border:1px solid}
+.ct.r{background:var(--gtint);color:var(--gold2);border-color:rgba(200,164,94,.25)}
+.ct.n{background:rgba(122,180,230,.1);color:#9bc8ee;border-color:rgba(122,180,230,.25)}
+.ct.i{background:var(--bg2);color:var(--tx3);border-color:var(--ln)}
+.cv{font-family:var(--sf);font-size:15px;font-weight:500;color:var(--tx);flex-shrink:0}
+.ra{color:var(--tx3);font-size:16px}
+
+/* WA */
+.wa-list{display:flex;flex-direction:column;gap:1px;background:var(--ln2);border:1px solid var(--ln2);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.wci{padding:12px 14px;border-bottom:1px solid var(--ln2);cursor:pointer;display:flex;gap:10px;align-items:flex-start;background:var(--bg1)}
+.wci:last-child{border-bottom:none}
+.wci:active{background:var(--bg2)}
+.wci.active{background:var(--bg2);border-left:2px solid var(--gold)}
+.wcav{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#1d3326,#0e1f15);display:grid;place-items:center;font-family:var(--sf);font-weight:500;font-size:13px;color:#7ee0a3;flex-shrink:0;border:1px solid rgba(37,211,102,.25)}
+.wcb{flex:1;min-width:0}
+.wcl1{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.wcn{font-weight:600;font-size:13px}
+.wct{font-size:10px;color:var(--tx3)}
+.wcp{font-size:12px;color:var(--tx2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wctag{display:inline-flex;font-size:9px;font-weight:600;background:var(--etint);color:#7ee0a3;padding:1px 5px;border-radius:4px;margin-top:3px}
+.wa-conv-card{background:var(--bg1);border:1px solid var(--ln2);border-radius:10px;overflow:hidden}
+.wa-conv-head{padding:12px 14px;border-bottom:1px solid var(--ln2);display:flex;align-items:center;gap:10px;background:var(--bg2)}
+.wa-mini-conv{padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+
+/* STATS */
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stc{background:var(--bg1);border:1px solid var(--ln2);border-radius:10px;padding:14px 14px}
+.stl{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:6px}
+.stv{font-family:var(--sf);font-size:26px;font-weight:500;letter-spacing:-.02em;line-height:1;margin-bottom:4px}
+.stt{font-size:11px;color:#7ee0a3;font-weight:500}
+.chc{background:var(--bg1);border:1px solid var(--ln2);border-radius:10px;padding:16px}
+.chc h3{font-family:var(--sf);font-size:15px;font-weight:500;margin-bottom:2px}
+.chc .mu{font-size:11px;color:var(--tx3);margin-bottom:14px}
+.chsvg{width:100%;height:160px}
+.topp{margin-top:14px;background:var(--bg1);border:1px solid var(--ln2);border-radius:10px;padding:16px}
+.topp h3{font-family:var(--sf);font-size:15px;font-weight:500;margin-bottom:12px}
+.trow{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.trow:last-child{margin-bottom:0}
+.trow span{font-size:12.5px;color:var(--tx2);min-width:110px}
+.tbar{flex:1;height:5px;background:var(--bg2);border-radius:3px;margin:0 10px;overflow:hidden}
+.tbar-fill{height:100%;background:var(--gold);border-radius:3px}
+.trow strong{font-size:12px;color:var(--tx);font-weight:600;min-width:40px;text-align:right}
+
+/* SERVICES */
+.svl{display:flex;flex-direction:column;gap:8px}
+.svi{background:var(--bg1);border:1px solid var(--ln2);border-radius:9px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.svi-info{flex:1;min-width:0}
+.svn{font-weight:600;font-size:13.5px;margin-bottom:2px}
+.svd{font-size:11.5px;color:var(--tx3)}
+.svi-right{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.svp{font-family:var(--sf);font-size:18px;font-weight:500}
+.svp small{font-size:10px;color:var(--tx3);font-weight:400;font-family:var(--ss);margin-left:2px}
+.svtm{font-size:11px;color:var(--tx2)}
+.svedt{padding:5px 10px;border:1px solid var(--ln);border-radius:7px;font-size:11px;color:var(--tx2);background:var(--bg2)}
+
+/* SETTINGS */
+.secd{background:var(--bg1);border:1px solid var(--ln2);border-radius:10px;padding:14px;margin-bottom:10px}
+.secd h4{font-family:var(--sf);font-size:15px;font-weight:500;margin-bottom:2px}
+.secd p{font-size:11.5px;color:var(--tx3);margin-bottom:10px;line-height:1.45}
+.setr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln2);font-size:12.5px}
+.setr:last-child{border-bottom:none}
+.setr span{color:var(--tx2)}
+.setr strong{font-weight:500;text-align:right;max-width:55%}
+.setr.dng strong{color:var(--red)}
+
+/* MODAL */
+.mbd{position:fixed;inset:0;background:rgba(8,7,6,.8);display:flex;align-items:flex-end;justify-content:center;z-index:50;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(6px)}
+.mbd.show{opacity:1;pointer-events:auto}
+.mod{background:var(--bg1);border:1px solid var(--ln);border-radius:20px 20px 0 0;width:100%;max-width:560px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(20px);transition:transform .25s}
+.mbd.show .mod{transform:translateY(0)}
+.mh{padding:14px 18px 12px;border-bottom:1px solid var(--ln2);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.mh h3{font-family:var(--sf);font-size:17px;font-weight:500}
+.mcl{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:var(--tx3);background:var(--bg2);border:1px solid var(--ln)}
+.mcl svg{width:13px;height:13px}
+.mb{padding:14px 18px;overflow-y:auto;flex:1}
+.mf{padding:12px 18px 24px;border-top:1px solid var(--ln2);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;padding-bottom:max(24px,env(safe-area-inset-bottom,24px))}
+.bsec{padding:10px 16px;border-radius:9px;background:var(--bg2);border:1px solid var(--ln);font-size:13px;font-weight:500;color:var(--tx2)}
+.bpri{padding:10px 18px;border-radius:9px;background:var(--gold);color:#1a1208;font-size:13px;font-weight:700}
+.bdng{padding:10px 16px;border-radius:9px;background:transparent;border:1px solid rgba(217,119,87,.4);color:var(--red);font-size:13px;font-weight:500}
+.fr{margin-bottom:13px}
+.fr.sp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fl{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:5px}
+.fi,.fsl{width:100%;background:var(--bg2);border:1px solid var(--ln);padding:10px 12px;border-radius:8px;color:var(--tx);font-family:inherit;font-size:14px}
+.fi:focus,.fsl:focus{outline:none;border-color:var(--gsoft)}
+.fsl{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a8a094' stroke-width='2'><polyline points='6 9 12 15 18 9'/></svg>");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.svcpk{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.svcpk label{cursor:pointer}
+.svcpk input{display:none}
+.spcard{background:var(--bg2);border:1px solid var(--ln);border-radius:8px;padding:9px 11px;font-size:12.5px;transition:.15s}
+.spcard .pn{font-weight:600;display:block;margin-bottom:1px}
+.spcard .pm{font-size:11px;color:var(--tx3)}
+.svcpk input:checked + .spcard{border-color:var(--gold);background:var(--gtint)}
+.rdh{padding:16px 18px;background:linear-gradient(160deg,var(--bg2),var(--bg1));border-bottom:1px solid var(--ln2);display:flex;align-items:center;gap:12px;flex-shrink:0}
+.rdav{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#3b2d1c,#1a130a);display:grid;place-items:center;font-family:var(--sf);font-weight:500;font-size:17px;color:var(--gold2);border:1px solid var(--gsoft);flex-shrink:0}
+.rdn{font-family:var(--sf);font-size:18px;font-weight:500;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rdm{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.rdgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rdinf{background:var(--bg2);border:1px solid var(--ln2);border-radius:8px;padding:10px 12px}
+.rdil{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:2px}
+.rdiv{font-size:13px;font-weight:500}
+.rdiv.go{font-family:var(--sf);font-size:16px;font-weight:500;color:var(--gold2)}
+.rdhist h5{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:600;margin-bottom:8px;margin-top:4px}
+.rhr{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--ln2);font-size:12px}
+.rhr:last-child{border-bottom:none}
+.rhr span{color:var(--tx3)}
+.rdacts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.rda{flex:1;min-width:100px;padding:9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);font-size:12px;font-weight:500;color:var(--tx2);display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.rda svg{width:12px;height:12px}
+.rda.wa{background:rgba(37,211,102,.08);border-color:rgba(37,211,102,.3);color:#7ee0a3}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 12px);left:50%;transform:translateX(-50%) translateY(10px);background:var(--bg3);border:1px solid var(--ln);border-radius:9px;padding:10px 16px;font-size:13px;font-weight:500;z-index:100;opacity:0;pointer-events:none;transition:.25s;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast svg{width:14px;height:14px;color:var(--em)}
+
+/* NOTIF SHEET */
+.nsheet{position:fixed;inset:0;background:rgba(8,7,6,.7);z-index:40;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(4px)}
+.nsheet.show{opacity:1;pointer-events:auto}
+.ncontent{position:absolute;bottom:var(--nav-h);left:0;right:0;background:var(--bg1);border-radius:16px 16px 0 0;border:1px solid var(--ln);max-height:60vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s}
+.nsheet.show .ncontent{transform:translateY(0)}
+.nhead{padding:14px 16px 10px;border-bottom:1px solid var(--ln2);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.nhead a{font-size:11px;color:var(--gold);font-weight:500;cursor:pointer;text-transform:none;letter-spacing:0}
+.nscroll{overflow-y:auto;flex:1}
+.nitem{padding:12px 16px;border-bottom:1px solid var(--ln2);display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.nitem:last-child{border-bottom:none}
+.nico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--gtint)}
+.nico.wa{background:var(--etint)}
+.nico svg{width:13px;height:13px;color:var(--gold2)}
+.nico.wa svg{color:#7ee0a3}
+.ntxt{font-size:12.5px;line-height:1.4}
+.ntxt strong{font-weight:600}
+.ntime{font-size:10px;color:var(--tx3);margin-top:2px}
+
+/* PROMO CARD at bottom of settings */
+.promo{background:linear-gradient(160deg,var(--bg2),var(--bg3));border:1px solid var(--ln);border-radius:11px;padding:14px;position:relative;overflow:hidden;margin-top:10px}
+.promo::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 100% 0%,var(--gtint),transparent 60%);pointer-events:none}
+.ptag{font-size:9px;letter-spacing:.18em;font-weight:700;color:var(--gold);margin-bottom:5px}
+.ptitle{font-family:var(--sf);font-size:16px;font-weight:500;margin-bottom:3px}
+.ptext{font-size:12px;color:var(--tx2);line-height:1.4;margin-bottom:8px}
+.pcta{font-size:12px;font-weight:600;color:var(--gold);cursor:pointer}
+
+.sig{position:fixed;bottom:calc(var(--nav-h) + 6px);right:12px;font-family:var(--sf);font-style:italic;font-size:9px;color:var(--tx4);pointer-events:none;z-index:1}
+
+/* ===== TABLET / DESKTOP ===== */
+@media (min-width:768px){
+  .app{flex-direction:row}
+  .topbar{display:none}
+  .bnav{display:none}
+  .toast{bottom:24px}
+  .sig{bottom:12px}
+  .sidebar{
+    display:flex;flex-direction:column;
+    width:220px;background:var(--bg1);
+    border-right:1px solid var(--ln2);
+    padding:22px 14px;gap:4px;flex-shrink:0;
+  }
+  .brand-d{display:flex;align-items:center;gap:9px;padding:0 6px 20px;border-bottom:1px solid var(--ln2);margin-bottom:14px}
+  .bmark-d{width:30px;height:30px;border-radius:7px;background:linear-gradient(135deg,#dabb7a,#9a7a3f);display:grid;place-items:center;font-family:var(--sf);font-weight:600;color:#1a1208;font-size:16px}
+  .bname-d{font-family:var(--sf);font-size:17px;font-weight:500}
+  .bname-d span{color:var(--gold)}
+  .dnlabel{font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--tx3);padding:11px 10px 6px}
+  .dni{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;color:var(--tx2);font-size:13px;font-weight:500;cursor:pointer;transition:.15s;position:relative}
+  .dni:hover{background:var(--bg2);color:var(--tx)}
+  .dni.active{background:var(--gtint);color:var(--gold2)}
+  .dni.active::before{content:"";position:absolute;left:-14px;top:7px;bottom:7px;width:2px;background:var(--gold);border-radius:2px}
+  .dni svg{width:15px;height:15px;flex-shrink:0;opacity:.8}
+  .dbadge{margin-left:auto;background:var(--em);color:#062714;font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:10px}
+  .dsb-foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--ln2)}
+  .main-d{flex:1;display:flex;flex-direction:column;overflow:hidden}
+  .dtopbar{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--ln2);background:var(--bg);flex-shrink:0;position:relative;z-index:10}
+  .dtopbar .sname-d{font-family:var(--sf);font-size:19px;font-weight:500;letter-spacing:-.02em}
+  .dtopbar .smeta-d{font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:6px;margin-top:1px}
+  .dtopbar .tsp{flex:1}
+  .dtopbar .srch{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--ln);padding:6px 11px;border-radius:8px;color:var(--tx3);font-size:12px;width:200px;cursor:text}
+  .dtopbar .srch svg{width:13px;height:13px;opacity:.7}
+  .dtopbar .kbd{margin-left:auto;font-size:10px;color:var(--tx4);border:1px solid var(--ln);padding:1px 5px;border-radius:4px;background:var(--bg1)}
+  .dtopbar .ibtn{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--ln);border-radius:8px;background:var(--bg2);color:var(--tx2);cursor:pointer;position:relative}
+  .dtopbar .ibtn svg{width:15px;height:15px}
+  .dtopbar .ibtn .ping{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--bg1)}
+  .dtopbar .prof{display:flex;align-items:center;gap:8px;padding:3px 9px 3px 3px;border:1px solid var(--ln);border-radius:26px;background:var(--bg2);cursor:pointer}
+  .dtopbar .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#3b2d1c,#1a130a);display:grid;place-items:center;font-weight:600;font-size:10px;color:var(--gold2);border:1px solid var(--gsoft);font-family:var(--sf)}
+  .dtopbar .pname{font-size:11.5px;font-weight:500}
+  .dtopbar .pname small{display:block;font-size:10px;font-weight:400;color:var(--tx3)}
+  .ndrop{position:absolute;top:58px;right:70px;width:300px;background:var(--bg1);border:1px solid var(--ln);border-radius:10px;z-index:20;opacity:0;pointer-events:none;transform:translateY(-6px);transition:.2s;overflow:hidden}
+  .ndrop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+  .nsheet{display:none}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .kpi{padding:14px 18px}
+  .klbl{font-size:10px}
+  .kval{font-size:22px}
+  .ktr{font-size:11px}
+  .ph{flex-direction:row;overflow:hidden}
+  .pg.active{overflow:hidden}
+  .pg.active.pgag{flex-direction:row}
+  .ag-body-col{flex:1;overflow:hidden;display:flex;flex-direction:column;border-right:1px solid var(--ln2)}
+  .agbody-scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+  .agbody-scroll::-webkit-scrollbar{width:5px}
+  .agbody-scroll::-webkit-scrollbar-thumb{background:var(--ln);border-radius:3px}
+  .vw{padding:6px 22px 22px}
+  .vw-wk{padding:14px 0}
+  .wscroll{padding:0 22px}
+  .vw-mo{padding:14px 22px}
+  .ai-section{max-height:none;width:360px;border-top:none;border-left:1px solid var(--ln2);overflow:hidden}
+  .conv{flex:1;overflow-y:auto;padding-bottom:16px}
+  .conv::-webkit-scrollbar{width:4px}
+  .conv::-webkit-scrollbar-thumb{background:var(--ln);border-radius:3px}
+  .ag-head{padding:16px 22px 12px}
+  .stg{grid-template-columns:repeat(4,1fr)}
+  .pb{padding:16px 22px 28px}
+  .svl .svi{display:grid;grid-template-columns:1fr 90px 90px 100px;gap:12px;align-items:center}
+  .svi-right{flex-direction:row;align-items:center}
+  .setg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mbd{align-items:center}
+  .mod{border-radius:14px;max-width:480px;max-height:calc(100% - 60px)}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== MOBILE TOPBAR ===== -->
+<header class="topbar">
+  <div class="brand"><div class="bmark">M</div><div class="bname">mawjoud<span>.</span></div></div>
+  <div class="tsp"></div>
+  <div class="salon-info">
+    <div class="sname" id="sname-m">Salon Reda</div>
+    <div class="smeta">
+      <span id="szone-m">Ariana</span><span class="dot"></span>
+      <span class="spill"><span class="ldot"></span>Ouvert</span>
+    </div>
+  </div>
+  <button class="ibtn" id="nbtn-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ping"></span></button>
+</header>
+
+<!-- ===== KPI STRIP ===== -->
+<section class="kpis" id="kpis">
+  <div class="kpi"><span class="klbl">CA Auj.</span><div class="kval">245<span class="u">DT</span></div><span class="ktr up">+12%</span></div>
+  <div class="kpi"><span class="klbl">RDV</span><div class="kval">9<span class="u">/11</span></div><span class="ktr">2 libres</span></div>
+  <div class="kpi"><span class="klbl">Remplissage</span><div class="kval">87<span class="u">%</span></div><span class="ktr up">+4 pts</span></div>
+  <div class="kpi"><span class="klbl">Via IA</span><div class="kval" style="color:#7ee0a3">3<span class="u" style="color:#7ee0a3;opacity:.6">RDV</span></div><span class="ktr up" style="color:#7ee0a3">Pendant ta coupe</span></div>
+</section>
+
+<!-- ===== MAIN ===== -->
+<div class="app">
+
+  <!-- DESKTOP SIDEBAR -->
+  <aside class="sidebar" style="display:none" id="dsk-sidebar">
+    <div class="brand-d"><div class="bmark-d">M</div><div class="bname-d">mawjoud<span>.</span></div></div>
+    <div class="dnlabel">Aujourd'hui</div>
+    <div class="dni active" data-pg="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Agenda</span></div>
+    <div class="dni" data-pg="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Clients</span></div>
+    <div class="dni" data-pg="wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span>WhatsApp IA</span><span class="dbadge">3</span></div>
+    <div class="dnlabel">Gestion</div>
+    <div class="dni" data-pg="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg><span>Stats</span></div>
+    <div class="dni" data-pg="services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span>Services &amp; tarifs</span></div>
+    <div class="dni" data-pg="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Réglages</span></div>
+    <div class="dsb-foot">
+      <div class="promo" style="margin-top:0">
+        <div class="ptag">PLAN PRO</div>
+        <div class="ptitle">L'IA travaille pour toi</div>
+        <div class="ptext">12 RDV pris cette semaine.</div>
+        <div class="pcta" onclick="toast('Plan Pro · 79 DT/mois')">Voir le détail →</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DESKTOP TOPBAR + MAIN CONTENT -->
+  <div class="main-d" id="main-d" style="display:contents">
+    <header class="dtopbar" id="dtopbar" style="display:none">
+      <div><div class="sname-d" id="sname-d">Salon Reda</div><div class="smeta-d"><span id="szone-d">Ariana, Tunis</span><span class="dot"></span><span id="sdate-d">Lundi · 09h–19h</span><span class="dot"></span><span class="spill"><span class="ldot"></span>Ouvert</span></div></div>
+      <div class="tsp"></div>
+      <div class="srch" onclick="toast('Recherche · bientôt')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>Rechercher…<span class="kbd">⌘K</span></div>
+      <button class="ibtn" id="nbtn-d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="ping"></span></button>
+      <div class="prof" onclick="toast('Profil · Reda B.')"><div class="av" id="avt-d">RB</div><div class="pname" id="pnm-d">Reda B.<small>Patron</small></div></div>
+      <div class="ndrop" id="nd-d">
+        <div class="nhead">Notifications<a onclick="toast('Tout lu')">Tout lu</a></div>
+        <div class="nitem" onclick="closeND();toast('RDV Bilel · 18h30')"><div class="nico wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div><div><div class="ntxt"><strong>Bilel</strong> a réservé via l'IA · 18h30</div><div class="ntime">il y a 4 min</div></div></div>
+        <div class="nitem" onclick="closeND();toast('Hamza T. · confirmé 16h30')"><div class="nico wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div><div><div class="ntxt"><strong>Hamza T.</strong> a confirmé son RDV 16h30</div><div class="ntime">il y a 22 min</div></div></div>
+        <div class="nitem" onclick="closeND();toast('Slim a payé · 30 DT')"><div class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div><div class="ntxt"><strong>Slim</strong> a payé en avance · 30 DT</div><div class="ntime">il y a 1 h</div></div></div>
+      </div>
+    </header>
+
+    <!-- PAGE HOST -->
+    <div class="ph" id="ph">
+
+      <!-- AGENDA -->
+      <section class="pg pgag active" data-pg="agenda">
+        <div class="ag-body-col">
+          <div class="ag-head">
+            <div class="ag-head-row">
+              <div><div class="ag-title" id="atitle">Ta journée</div><div class="ag-sub" id="asub">9 RDV · 245 DT</div></div>
+              <button class="badd" onclick="openM('mrdv')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>+ RDV</button>
+            </div>
+            <div class="tabs">
+              <div class="tab active" data-vw="dy">Jour</div>
+              <div class="tab" data-vw="wk">Semaine</div>
+              <div class="tab" data-vw="mo">Mois</div>
+            </div>
+          </div>
+          <div class="agbody-scroll">
+            <!-- DAY -->
+            <div class="vw vw-dy active"><div class="tl">
+              <div class="hl">09h</div><div class="sc">
+                <div class="rdv" data-r="karim"><div class="rdvt">09:00<small>30m</small></div><div class="rdvc"><div class="rdvn">Karim B.</div><div class="rdvs">Coupe + Barbe</div></div><div class="rdvp">25<span class="u">DT</span></div></div>
+                <div class="rdv" data-r="yassine"><div class="rdvt">09:30<small>20m</small></div><div class="rdvc"><div class="rdvn">Yassine</div><div class="rdvs">Coupe simple</div></div><div class="rdvp">15<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">10h</div><div class="sc">
+                <div class="eslot" onclick="openM('mrdv')">10:00 — libre · ajouter</div>
+                <div class="rdv" data-r="mohamed"><div class="rdvt">10:30<small>40m</small></div><div class="rdvc"><div class="rdvn">Mohamed S. <span class="tvip">VIP</span></div><div class="rdvs">Dégradé + Barbe + Soin</div></div><div class="rdvp">35<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">11h</div><div class="sc">
+                <div class="rdv ai" data-r="akram"><div class="rdvt">11:15<small>30m</small></div><div class="rdvc"><div class="rdvn">Akram <span class="aif">★ IA</span></div><div class="rdvs">Coupe + Barbe</div></div><div class="rdvp">25<span class="u">DT</span></div></div>
+                <div class="rdv" data-r="nizar"><div class="rdvt">11:45<small>15m</small></div><div class="rdvc"><div class="rdvn">Nizar (enfant)</div><div class="rdvs">Coupe enfant</div></div><div class="rdvp">12<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">12h</div><div class="sc"><div class="pause">⏱ Pause · 12h30 → 13h30</div></div>
+              <div class="hl">13h</div><div class="sc">
+                <div style="height:32px;position:relative"><div class="nowl"></div></div>
+                <div class="rdv" data-r="achraf"><div class="rdvt">14:00<small>30m</small></div><div class="rdvc"><div class="rdvn">Achraf</div><div class="rdvs">Coupe + Barbe</div></div><div class="rdvp">25<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">14h</div><div class="sc">
+                <div class="rdv" data-r="houssem"><div class="rdvt">14:30<small>25m</small></div><div class="rdvc"><div class="rdvn">Houssem</div><div class="rdvs">Dégradé</div></div><div class="rdvp">20<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">15h</div><div class="sc">
+                <div class="rdv" data-r="sami"><div class="rdvt">15:30<small>50m</small></div><div class="rdvc"><div class="rdvn">Sami <span class="tvip">VIP</span></div><div class="rdvs">Coupe + Barbe + Soin</div></div><div class="rdvp">40<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">16h</div><div class="sc">
+                <div class="rdv ai" data-r="hamza"><div class="rdvt">16:30<small>20m</small></div><div class="rdvc"><div class="rdvn">Hamza T. <span class="aif">★ IA</span></div><div class="rdvs">Coupe simple</div></div><div class="rdvp">15<span class="u">DT</span></div></div>
+              </div>
+              <div class="hl">17h</div><div class="sc">
+                <div class="rdv" data-r="slim"><div class="rdvt">17:00<small>30m</small></div><div class="rdvc"><div class="rdvn">Slim</div><div class="rdvs">Dégradé + Barbe</div></div><div class="rdvp">30<span class="u">DT</span></div></div>
+                <div class="eslot" onclick="openM('mrdv')">17:30 — libre · ajouter</div>
+              </div>
+              <div class="hl">18h</div><div class="sc">
+                <div class="rdv ai nw" data-r="bilel"><div class="rdvt">18:30<small>30m</small></div><div class="rdvc"><div class="rdvn">Bilel <span class="aif">★ IA</span></div><div class="rdvs">Coupe + Barbe · il y a 4 min</div></div><div class="rdvp">25<span class="u">DT</span></div></div>
+              </div>
+            </div></div>
+            <!-- WEEK -->
+            <div class="vw vw-wk"><div class="wscroll"><div class="wg" id="wg"></div></div></div>
+            <!-- MONTH -->
+            <div class="vw vw-mo"><div class="mhrow" id="mhrow"></div><div class="mg" id="mg"></div></div>
+          </div>
+        </div>
+        <!-- AI PANEL -->
+        <aside class="ai-section">
+          <div class="aih">
+            <div class="waico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2.6-1.2c-.3-.1-.7-.1-1 .2l-1 1.2c-.2.3-.5.3-.8.2-1.4-.6-2.7-1.9-3.4-3.3-.1-.3-.1-.6.2-.8l1.2-1c.3-.3.4-.7.2-1l-1.2-2.6c-.2-.4-.7-.6-1.1-.4l-2 1c-.4.2-.6.6-.5 1 .8 4.7 4.5 8.4 9.2 9.2.4.1.8-.1 1-.5l1-2c.2-.4 0-.9-.4-1.1zM12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div>
+            <div><div class="ait">Mawjoud IA</div><div class="ais"><span class="ldot"></span>Actif · conversation en cours</div></div>
+            <div class="aitg" id="aitg"></div>
+          </div>
+          <div class="aist">
+            <div class="ast"><div class="asl">Auj.</div><div class="asv">3</div></div>
+            <div class="ast"><div class="asl">Semaine</div><div class="asv">17</div></div>
+            <div class="ast"><div class="asl">Heures</div><div class="asv">8h</div></div>
+          </div>
+          <div class="conv">
+            <div class="mmeta">14h32</div>
+            <div class="bbl cl">Salam, tu peux me caler une coupe + barbe demain matin?<span class="t">14:32</span></div>
+            <div class="bbl ai">Wa3leikoum salam Akram! Demain j'ai 9h ou 10h30 dispo, lequel?<span class="t">14:32</span></div>
+            <div class="bbl cl">9h c'est bon merci<span class="t">14:33</span></div>
+            <div class="bbl ai">Parfait, je te confirme tout de suite ✓<span class="t">14:33</span></div>
+            <div class="ccard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div class="cct"><strong>RDV confirmé · demain 9h00</strong><small>Akram · Coupe + Barbe · 25 DT</small></div></div>
+            <div class="typing"><i></i><i></i><i></i></div>
+          </div>
+        </aside>
+      </section>
+
+      <!-- CLIENTS -->
+      <section class="pg" data-pg="clients">
+        <div class="ph2"><div class="ptl">Clients</div><div class="psub">142 clients · 38 actifs ce mois · 4 280 DT cumulés</div></div>
+        <div class="pb">
+          <div class="ctb">
+            <input class="sinp" placeholder="Rechercher…">
+            <div class="fch active">Tous</div><div class="fch">Réguliers</div><div class="fch">Nouveaux</div><div class="fch">Inactifs</div>
+          </div>
+          <div class="clist">
+            <div class="cr" onclick="openClient('Mohamed S.','MS','+216 22 145 678','VIP',24,'il y a 4 j','620 DT')"><div class="cav">MS</div><div class="ci"><div class="cn">Mohamed S. <span class="ct r">VIP</span></div><div class="cs">+216 22 145 678 · <strong>24 visites</strong></div></div><div class="cv">620<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Sami K.','SK','+216 27 882 401','VIP',18,'aujourd\'hui','475 DT')"><div class="cav">SK</div><div class="ci"><div class="cn">Sami K. <span class="ct r">VIP</span></div><div class="cs">+216 27 882 401 · <strong>18 visites</strong></div></div><div class="cv">475<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Karim B.','KB','+216 50 391 274','Régulier',12,'aujourd\'hui','280 DT')"><div class="cav">KB</div><div class="ci"><div class="cn">Karim B. <span class="ct r">Régulier</span></div><div class="cs">+216 50 391 274 · <strong>12 visites</strong></div></div><div class="cv">280<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Akram L.','AL','+216 56 904 411','Nouveau · via IA',1,'demain','25 DT')"><div class="cav">AL</div><div class="ci"><div class="cn">Akram L. <span class="ct n">Nouveau · via IA</span></div><div class="cs">+216 56 904 411 · <strong>1 visite</strong></div></div><div class="cv">25<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Bilel T.','BT','+216 21 458 902','Nouveau · via IA',1,'ce soir','25 DT')"><div class="cav">BT</div><div class="ci"><div class="cn">Bilel T. <span class="ct n">Nouveau · via IA</span></div><div class="cs">+216 21 458 902 · <strong>1 visite</strong></div></div><div class="cv">25<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Houssem F.','HF','+216 95 226 174','Régulier',6,'aujourd\'hui','120 DT')"><div class="cav">HF</div><div class="ci"><div class="cn">Houssem F. <span class="ct r">Régulier</span></div><div class="cs">+216 95 226 174 · <strong>6 visites</strong></div></div><div class="cv">120<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Slim K.','SK','+216 28 105 778','Régulier',8,'aujourd\'hui','215 DT')"><div class="cav">SK</div><div class="ci"><div class="cn">Slim K. <span class="ct r">Régulier</span></div><div class="cs">+216 28 105 778 · <strong>8 visites</strong></div></div><div class="cv">215<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+            <div class="cr" onclick="openClient('Anis G.','AG','+216 53 884 219','Inactif',4,'il y a 78 j','70 DT')"><div class="cav">AG</div><div class="ci"><div class="cn">Anis G. <span class="ct i">Inactif · 78 j</span></div><div class="cs">+216 53 884 219 · <strong>4 visites</strong></div></div><div class="cv">70<span style="font-family:var(--ss);font-size:10px;color:var(--tx3);margin-left:2px">DT</span></div><div class="ra">›</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHATSAPP -->
+      <section class="pg" data-pg="wa">
+        <div class="ph2"><div class="ptl">WhatsApp IA</div><div class="psub">17 conv. cette semaine · 8h gagnées</div></div>
+        <div class="pb">
+          <div class="wa-list">
+            <div class="wci active"><div class="wcav">AK</div><div class="wcb"><div class="wcl1"><span class="wcn">Akram</span><span class="wct">14:33</span></div><div class="wcp">9h c'est bon merci</div><span class="wctag">★ RDV confirmé</span></div></div>
+            <div class="wci" onclick="toast('Conv Bilel · 18h30 ce soir')"><div class="wcav">BT</div><div class="wcb"><div class="wcl1"><span class="wcn">Bilel</span><span class="wct">14:18</span></div><div class="wcp">parfait je passe à 18h30</div><span class="wctag">★ RDV confirmé</span></div></div>
+            <div class="wci" onclick="toast('Conv Hamza T.')"><div class="wcav">HT</div><div class="wcb"><div class="wcl1"><span class="wcn">Hamza T.</span><span class="wct">11:42</span></div><div class="wcp">ok 16h30 ça marche</div><span class="wctag">★ RDV confirmé</span></div></div>
+            <div class="wci" onclick="toast('Conv Walid')"><div class="wcav">WK</div><div class="wcb"><div class="wcl1"><span class="wcn">Walid</span><span class="wct">10:08</span></div><div class="wcp">tu prends sans RDV?</div></div></div>
+            <div class="wci" onclick="toast('Conv Mehdi')"><div class="wcav">MZ</div><div class="wcb"><div class="wcl1"><span class="wcn">Mehdi Z.</span><span class="wct">hier</span></div><div class="wcp">merci à demain 14h</div><span class="wctag">★ RDV confirmé</span></div></div>
+            <div class="wci" onclick="toast('Conv Aymen')"><div class="wcav">AB</div><div class="wcb"><div class="wcl1"><span class="wcn">Aymen</span><span class="wct">2 j</span></div><div class="wcp">je veux annuler désolé</div></div></div>
+          </div>
+          <div class="wa-conv-card">
+            <div class="wa-conv-head">
+              <div class="waico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div>
+              <div style="flex:1"><div class="ait" style="font-size:12.5px">Akram L. · +216 56 904 411</div><div class="ais"><span class="ldot"></span>IA active</div></div>
+              <div class="aitg" style="width:30px;height:17px"></div>
+            </div>
+            <div class="wa-mini-conv">
+              <div class="bbl cl" style="margin-top:12px">Salam, tu peux me caler une coupe + barbe demain matin?<span class="t">14:32</span></div>
+              <div class="bbl ai">Wa3leikoum salam Akram! Demain j'ai 9h ou 10h30 dispo, lequel tu préfères?<span class="t">14:32</span></div>
+              <div class="bbl cl">9h c'est bon merci<span class="t">14:33</span></div>
+              <div class="bbl ai">Parfait, je te confirme tout de suite ✓<span class="t">14:33</span></div>
+              <div class="ccard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div class="cct"><strong>RDV confirmé · demain 9h00</strong><small>Akram · Coupe + Barbe · 25 DT</small></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATS -->
+      <section class="pg" data-pg="stats">
+        <div class="ph2"><div class="ptl">Statistiques</div><div class="psub">Avril 2026 · Vue d'ensemble</div></div>
+        <div class="pb">
+          <div class="stg">
+            <div class="stc"><div class="stl">CA du mois</div><div class="stv">5 240<small style="font-size:12px;color:var(--tx3);font-family:var(--ss);font-weight:500;margin-left:3px">DT</small></div><div class="stt">+18% vs mars</div></div>
+            <div class="stc"><div class="stl">RDV totaux</div><div class="stv">218</div><div class="stt">+24 vs mars</div></div>
+            <div class="stc"><div class="stl">Panier moyen</div><div class="stv">24<small style="font-size:12px;color:var(--tx3);font-family:var(--ss);font-weight:500;margin-left:3px">DT</small></div><div class="stt">+1.2 DT</div></div>
+            <div class="stc"><div class="stl">Taux retour</div><div class="stv">68<small style="font-size:12px;color:var(--tx3);font-family:var(--ss);font-weight:500;margin-left:3px">%</small></div><div class="stt">+5 pts</div></div>
+          </div>
+          <div class="chc">
+            <h3>CA hebdomadaire</h3><div class="mu">Avril 2026 · 4 semaines</div>
+            <svg class="chsvg" viewBox="0 0 400 160" preserveAspectRatio="none">
+              <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c8a45e" stop-opacity=".35"/><stop offset="100%" stop-color="#c8a45e" stop-opacity="0"/></linearGradient></defs>
+              <line x1="0" y1="130" x2="400" y2="130" stroke="#2b2520" stroke-width="1"/>
+              <line x1="0" y1="85" x2="400" y2="85" stroke="#2b2520" stroke-width="1" stroke-dasharray="2,4"/>
+              <line x1="0" y1="40" x2="400" y2="40" stroke="#2b2520" stroke-width="1" stroke-dasharray="2,4"/>
+              <path d="M30,100 L130,78 L230,54 L330,66 L380,28 L380,130 L30,130 Z" fill="url(#g)"/>
+              <polyline points="30,100 130,78 230,54 330,66 380,28" fill="none" stroke="#c8a45e" stroke-width="2"/>
+              <circle cx="30" cy="100" r="4" fill="#c8a45e"/>
+              <circle cx="130" cy="78" r="4" fill="#c8a45e"/>
+              <circle cx="230" cy="54" r="4" fill="#c8a45e"/>
+              <circle cx="330" cy="66" r="4" fill="#c8a45e"/>
+              <circle cx="380" cy="28" r="5" fill="#dabb7a" stroke="#1a1208" stroke-width="2"/>
+              <text x="30" y="150" font-size="10" fill="#a8a094" text-anchor="middle" font-family="Manrope,Arial">S1</text>
+              <text x="130" y="150" font-size="10" fill="#a8a094" text-anchor="middle" font-family="Manrope,Arial">S2</text>
+              <text x="230" y="150" font-size="10" fill="#a8a094" text-anchor="middle" font-family="Manrope,Arial">S3</text>
+              <text x="330" y="150" font-size="10" fill="#a8a094" text-anchor="middle" font-family="Manrope,Arial">S4</text>
+              <text x="380" y="150" font-size="10" fill="#dabb7a" text-anchor="middle" font-family="Manrope,Arial" font-weight="600">Auj.</text>
+            </svg>
+          </div>
+          <div class="topp">
+            <h3>Top services</h3>
+            <div class="trow"><span>Coupe + Barbe</span><div class="tbar"><div class="tbar-fill" style="width:88%"></div></div><strong>108 RDV</strong></div>
+            <div class="trow"><span>Coupe simple</span><div class="tbar"><div class="tbar-fill" style="width:51%"></div></div><strong>62 RDV</strong></div>
+            <div class="trow"><span>Dégradé</span><div class="tbar"><div class="tbar-fill" style="width:28%"></div></div><strong>34 RDV</strong></div>
+            <div class="trow"><span>Soin visage</span><div class="tbar"><div class="tbar-fill" style="width:12%"></div></div><strong>14 RDV</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES -->
+      <section class="pg" data-pg="services">
+        <div class="ph2"><div class="ptl">Services &amp; tarifs</div><div class="psub">7 services · modifie prix et durées</div></div>
+        <div class="pb">
+          <div class="svl">
+            <div class="svi"><div class="svi-info"><div class="svn">Coupe simple</div><div class="svd">Coupe classique aux ciseaux</div></div><div class="svi-right"><div class="svtm">20 min</div><div class="svp">15<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+            <div class="svi"><div class="svi-info"><div class="svn">Coupe + Barbe</div><div class="svd">Le best-seller du salon</div></div><div class="svi-right"><div class="svtm">30 min</div><div class="svp">25<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+            <div class="svi"><div class="svi-info"><div class="svn">Dégradé</div><div class="svd">Tondeuse + finitions ciseaux</div></div><div class="svi-right"><div class="svtm">25 min</div><div class="svp">20<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+            <div class="svi"><div class="svi-info"><div class="svn">Dégradé + Barbe</div><div class="svd">Dégradé complet + barbe</div></div><div class="svi-right"><div class="svtm">35 min</div><div class="svp">30<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+            <div class="svi"><div class="svi-info"><div class="svn">Coupe + Barbe + Soin</div><div class="svd">Le combo premium</div></div><div class="svi-right"><div class="svtm">50 min</div><div class="svp">40<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+            <div class="svi"><div class="svi-info"><div class="svn">Coupe enfant</div><div class="svd">Moins de 12 ans</div></div><div class="svi-right"><div class="svtm">15 min</div><div class="svp">12<small>DT</small></div><button class="svedt" onclick="toast('Édition · bientôt')">Modifier</button></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="pg" data-pg="settings">
+        <div class="ph2"><div class="ptl">Réglages</div><div class="psub">Salon, horaires et abonnement</div></div>
+        <div class="pb">
+          <div class="secd"><h4>Mon salon</h4><p>Infos publiques sur ta page de réservation.</p><div class="setr"><span>Nom</span><strong id="set-nom">Salon Reda</strong></div><div class="setr"><span>Zone</span><strong id="set-zone">Ariana, Tunis</strong></div><div class="setr"><span>Lien public</span><strong style="color:var(--gold2)">mawjoud.tn/r/salon-reda</strong></div></div>
+          <div class="secd"><h4>Horaires</h4><p>Ces créneaux apparaissent aux clients.</p><div class="setr"><span>Lun–Ven</span><strong>09h00 – 19h00</strong></div><div class="setr"><span>Samedi</span><strong>09h00 – 20h00</strong></div><div class="setr"><span>Dimanche</span><strong>Fermé</strong></div><div class="setr"><span>Pause</span><strong>12h30 – 13h30</strong></div></div>
+          <div class="secd"><h4>Abonnement</h4><p>Plan Pro · renouvellement 4 juin 2026.</p><div class="setr"><span>Plan</span><strong style="color:var(--gold2)">Pro · 39 DT/mois (verrouillé)</strong></div><div class="setr"><span>RDV IA ce mois</span><strong>52 RDV</strong></div><div class="setr"><span>Heures gagnées</span><strong>21h estimées</strong></div></div>
+          <div class="secd"><h4>WhatsApp Business</h4><p>Numéro connecté à l'IA Mawjoud.</p><div class="setr"><span>Numéro</span><strong>+216 22 333 444</strong></div><div class="setr"><span>Statut</span><strong style="color:#7ee0a3">● Connecté</strong></div><div class="setr"><span>Langue</span><strong>Darija + Français</strong></div><div class="setr dng"><span>Action</span><strong>Désactiver l'IA</strong></div></div>
+          <div class="promo"><div class="ptag">PLAN PRO ACTIF</div><div class="ptitle">L'IA travaille pour toi</div><div class="ptext">12 RDV pris cette semaine pendant que tu coupais. 8 heures gagnées.</div><div class="pcta" onclick="toast('Plan Pro · 79 DT/mois')">Voir le détail →</div></div>
+        </div>
+      </section>
+
+    </div><!-- /ph -->
+  </div>
+
+  <!-- BOTTOM NAV (mobile) -->
+  <nav class="bnav" id="bnav">
+    <div class="bni active" data-pg="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</div>
+    <div class="bni" data-pg="clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>Clients</div>
+    <div class="bni" data-pg="wa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>IA<div class="bni-dot"></div></div>
+    <div class="bni" data-pg="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Stats</div>
+    <div class="bni" data-pg="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.18V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.82-1.18l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Réglages</div>
+  </nav>
+</div>
+
+<!-- MODALS -->
+<div class="mbd" id="mrdv"><div class="mod">
+  <div class="mh"><h3>Nouveau RDV</h3><button class="mcl" onclick="closeM()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="mb">
+    <div class="fr"><label class="fl">Client</label><input class="fi" placeholder="Nom du client…" value="Walid Ben S."></div>
+    <div class="fr"><label class="fl">Service</label>
+      <div class="svcpk">
+        <label><input type="radio" name="sv" checked><div class="spcard"><span class="pn">Coupe + Barbe</span><span class="pm">30 min · 25 DT</span></div></label>
+        <label><input type="radio" name="sv"><div class="spcard"><span class="pn">Coupe simple</span><span class="pm">20 min · 15 DT</span></div></label>
+        <label><input type="radio" name="sv"><div class="spcard"><span class="pn">Dégradé + Barbe</span><span class="pm">35 min · 30 DT</span></div></label>
+        <label><input type="radio" name="sv"><div class="spcard"><span class="pn">Coupe + Barbe + Soin</span><span class="pm">50 min · 40 DT</span></div></label>
+      </div>
+    </div>
+    <div class="fr sp">
+      <div><label class="fl">Date</label><input class="fi" type="date" id="rdvdt"></div>
+      <div><label class="fl">Heure</label><select class="fsl"><option>09:00</option><option>09:30</option><option>10:00</option><option selected>11:00</option><option>14:00</option><option>14:30</option><option>15:00</option><option>16:00</option><option>17:30</option><option>18:00</option></select></div>
+    </div>
+  </div>
+  <div class="mf"><button class="bsec" onclick="closeM()">Annuler</button><button class="bpri" onclick="closeM();toast('✓ RDV ajouté à l\'agenda')">Confirmer</button></div>
+</div></div>
+
+<div class="mbd" id="mrdvd"><div class="mod">
+  <div class="rdh">
+    <div class="rdav" id="rdav">SK</div>
+    <div><div class="rdn" id="rdn">Sami K.</div><div class="rdm" id="rdm">+216 27 882 401</div></div>
+  </div>
+  <div class="mh" style="border-top:none;padding-top:12px"><h3>Fiche rendez-vous</h3><button class="mcl" onclick="closeM()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="mb">
+    <div class="rdgrid">
+      <div class="rdinf"><div class="rdil">Heure</div><div class="rdiv" id="rdtm">15h30</div></div>
+      <div class="rdinf"><div class="rdil">Date</div><div class="rdiv" id="rddt">Aujourd'hui</div></div>
+      <div class="rdinf" style="grid-column:span 2"><div class="rdil">Service</div><div class="rdiv" id="rdsv">Coupe + Barbe + Soin</div></div>
+      <div class="rdinf"><div class="rdil">Prix</div><div class="rdiv go" id="rdpr">40 DT</div></div>
+      <div class="rdinf"><div class="rdil">Source</div><div class="rdiv" id="rdsr">En salon</div></div>
+    </div>
+    <div class="rdhist"><h5>Dernières visites</h5>
+      <div class="rhr"><span>2 mai · Coupe + Barbe + Soin</span><strong>40 DT</strong></div>
+      <div class="rhr"><span>15 avr. · Coupe + Barbe</span><strong>25 DT</strong></div>
+      <div class="rhr"><span>2 avr. · Coupe + Barbe + Soin</span><strong>40 DT</strong></div>
+    </div>
+    <div class="rdacts">
+      <button class="rda wa" onclick="closeM();toast('WhatsApp envoyé')"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg>WhatsApp</button>
+      <button class="rda" onclick="closeM();toast('Appel…')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>Appeler</button>
+      <button class="rda" onclick="closeM();toast('RDV reporté')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>Reporter</button>
+    </div>
+  </div>
+  <div class="mf"><button class="bdng" onclick="closeM();toast('RDV annulé')">Annuler le RDV</button><button class="bpri" onclick="closeM();toast('✓ Terminé')">Marquer terminé</button></div>
+</div></div>
+
+<!-- NOTIF SHEET (mobile) -->
+<div class="nsheet" id="nsheet" onclick="closeNS()">
+  <div class="ncontent" onclick="event.stopPropagation()">
+    <div class="nhead">Notifications<a onclick="closeNS();toast('Tout lu')">Tout lu</a></div>
+    <div class="nscroll">
+      <div class="nitem" onclick="closeNS();toast('RDV Bilel · 18h30')"><div class="nico wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div><div><div class="ntxt"><strong>Bilel</strong> a réservé via l'IA · 18h30</div><div class="ntime">il y a 4 min</div></div></div>
+      <div class="nitem" onclick="closeNS();toast('Hamza T. · confirmé 16h30')"><div class="nico wa"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12c0 1.7.4 3.4 1.3 4.9L2 22l5.3-1.3c1.5.8 3.1 1.3 4.7 1.3 5.5 0 10-4.5 10-10S17.5 2 12 2z"/></svg></div><div><div class="ntxt"><strong>Hamza T.</strong> a confirmé son RDV 16h30</div><div class="ntime">il y a 22 min</div></div></div>
+      <div class="nitem" onclick="closeNS();toast('Slim a payé · 30 DT')"><div class="nico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div><div><div class="ntxt"><strong>Slim</strong> a payé en avance · 30 DT</div><div class="ntime">il y a 1 h</div></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="tk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span id="tktxt">OK</span></div>
+<div class="sig">mawjoud · pitch v2</div>
+
+<script>
+// === Config (édite ici avant chaque pitch) ===
+const S={nom:"Salon Reda",zone:"Ariana, Tunis",proprio:"Reda B.",init:"RB"};
+['sname-m','sname-d'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=S.nom});
+['szone-m','szone-d'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=id.includes('m')?S.zone.split(',')[0]:S.zone});
+const avd=document.getElementById('avt-d');if(avd)avd.textContent=S.init;
+const pnd=document.getElementById('pnm-d');if(pnd)pnd.innerHTML=`${S.proprio}<small>Patron</small>`;
+const sn=document.getElementById('set-nom');if(sn)sn.textContent=S.nom;
+const sz=document.getElementById('set-zone');if(sz)sz.textContent=S.zone;
+
+const now=new Date();
+const days=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const mos=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const sdd=document.getElementById('sdate-d');if(sdd)sdd.textContent=`${days[now.getDay()]} ${now.getDate()} ${mos[now.getMonth()]} · 09h–19h`;
+const p=n=>String(n).padStart(2,'0');
+const rdi=document.getElementById('rdvdt');if(rdi)rdi.value=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate()+1)}`;
+
+// Responsive: show/hide sidebar
+function applyLayout(){
+  const isWide=window.innerWidth>=768;
+  const sb=document.getElementById('dsk-sidebar');
+  const dt=document.getElementById('dtopbar');
+  const bn=document.getElementById('bnav');
+  const top=document.querySelector('.topbar');
+  const kpis=document.getElementById('kpis');
+  if(sb)sb.style.display=isWide?'flex':'none';
+  if(dt)dt.style.display=isWide?'flex':'none';
+  if(bn)bn.style.display=isWide?'none':'flex';
+  if(top)top.style.display=isWide?'none':'flex';
+  // On wide, kpis is inside main-d flow
+  if(kpis){
+    if(isWide){kpis.style.display='grid';}
+    else{kpis.style.display='grid';}
+  }
+}
+applyLayout();
+window.addEventListener('resize',applyLayout);
+
+// PAGE NAV
+function switchPage(pg){
+  // mobile bottom nav
+  document.querySelectorAll('.bni[data-pg]').forEach(n=>n.classList.toggle('active',n.dataset.pg===pg));
+  // desktop sidebar
+  document.querySelectorAll('.dni[data-pg]').forEach(n=>n.classList.toggle('active',n.dataset.pg===pg));
+  // pages
+  document.querySelectorAll('.pg[data-pg]').forEach(p=>p.classList.toggle('active',p.dataset.pg===pg));
+  // kpis visible only on agenda
+  const kpis=document.getElementById('kpis');
+  if(kpis)kpis.style.display=pg==='agenda'?'grid':'none';
+}
+document.querySelectorAll('.bni[data-pg],.dni[data-pg]').forEach(n=>n.addEventListener('click',()=>switchPage(n.dataset.pg)));
+
+// VIEW TABS
+const vtitles={dy:['Ta journée','9 RDV · 245 DT prévus'],wk:['Cette semaine','42 RDV · 1 040 DT'],mo:['Avril 2026','218 RDV · 5 240 DT']};
+function switchV(v){
+  document.querySelectorAll('.tab[data-vw]').forEach(t=>t.classList.toggle('active',t.dataset.vw===v));
+  document.querySelectorAll('.vw').forEach(x=>{
+    const on=x.classList.contains('vw-'+v);
+    x.classList.toggle('active',on);
+    x.style.display=on?(v==='wk'||v==='mo'?'block':'block'):'none';
+  });
+  document.getElementById('atitle').textContent=vtitles[v][0];
+  document.getElementById('asub').textContent=vtitles[v][1];
+}
+document.querySelectorAll('.tab[data-vw]').forEach(t=>t.addEventListener('click',()=>switchV(t.dataset.vw)));
+
+// WEEK GRID
+const wdays=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const todayI=(now.getDay()+6)%7;
+const mon=new Date(now);mon.setDate(now.getDate()-todayI);
+const wdata={0:[{t:'09',n:'Karim',s:'C+B',ai:false},{t:'14',n:'Achraf',s:'C+B',ai:false},{t:'16',n:'Hamza',s:'Coupe',ai:true},{t:'18',n:'Bilel',s:'C+B',ai:true}],1:[{t:'09',n:'Akram',s:'C+B',ai:true},{t:'14',n:'Walid',s:'Dégradé',ai:false},{t:'16',n:'Iyed',s:'C+B',ai:true}],2:[{t:'09',n:'Tarek',s:'Coupe',ai:false},{t:'11',n:'Aymen',s:'D+B',ai:false},{t:'15',n:'Nour',s:'Coupe',ai:true}],3:[{t:'10',n:'Sami',s:'Soin',ai:false},{t:'11',n:'Yassine',s:'Coupe',ai:false},{t:'14',n:'Foued',s:'Dégradé',ai:false}],4:[{t:'09',n:'Hatem',s:'Coupe',ai:false},{t:'10',n:'Skander',s:'C+B',ai:false},{t:'15',n:'Adam',s:'D+B',ai:true}],5:[{t:'09',n:'Anas',s:'C+B',ai:false},{t:'10',n:'Mehdi',s:'Dégradé',ai:false},{t:'14',n:'Wassim',s:'Coupe',ai:false},{t:'15',n:'Issam',s:'C+B',ai:false},{t:'17',n:'Zied',s:'Dégradé',ai:true}],6:[]};
+const slots=['09','10','11','14','15','16','17','18'];
+let wh=`<div class="wh fst"></div>`;
+wdays.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);wh+=`<div class="wh ${i===todayI?'td':''}">${d}<span class="dn">${dt.getDate()}</span></div>`;});
+slots.forEach(s=>{
+  wh+=`<div class="wt">${s}h</div>`;
+  wdays.forEach((_,i)=>{
+    const dr=(wdata[i]||[]).filter(r=>r.t===s);
+    let cc=dr.map(r=>`<div class="wr ${r.ai?'ai':''}" onclick="event.stopPropagation();openRdvSimple('${r.n}','${r.s}','${s}h00')"><strong>${r.n}</strong><span>${r.s}</span></div>`).join('');
+    if(i===6&&!dr.length)cc=`<div style="height:100%;background:repeating-linear-gradient(45deg,transparent,transparent 3px,rgba(255,255,255,.02) 3px,rgba(255,255,255,.02) 6px)"></div>`;
+    wh+=`<div class="wc" onclick="openM('mrdv')">${cc}</div>`;
+  });
+});
+document.getElementById('wg').innerHTML=wh;
+
+// MONTH GRID
+const yr=now.getFullYear(),mo=now.getMonth();
+const fd=new Date(yr,mo,1);const startWd=(fd.getDay()+6)%7;const dim=new Date(yr,mo+1,0).getDate();
+const busy={1:5,2:8,3:7,4:9,5:11,6:14,8:6,9:9,10:10,11:7,12:12,13:13,15:8,16:9,17:11,18:9,19:10,20:14,22:7,23:9,24:11,25:8,26:10,27:13,29:8,30:9};
+let mhHTML='',mgHTML='';
+['L','M','M','J','V','S','D'].forEach(d=>mhHTML+=`<div class="moh">${d}</div>`);
+document.getElementById('mhrow').innerHTML=mhHTML;
+for(let i=0;i<startWd;i++){const pd=new Date(yr,mo,-startWd+i+1);mgHTML+=`<div class="mc mt"><div class="mn">${pd.getDate()}</div></div>`;}
+for(let d=1;d<=dim;d++){
+  const itd=d===now.getDate();const ct=busy[d]||0;const aic=ct>6?Math.floor(ct/3):0;
+  let bars='';if(ct>0){const tb=Math.min(Math.ceil(ct/2),4);for(let b=0;b<tb;b++)bars+=`<div class="lb ${b<Math.floor(aic/2)?'ai':''}"></div>`;}
+  mgHTML+=`<div class="mc ${itd?'td':''}" onclick="openMonthDay(${d},${ct})"><div style="display:flex;justify-content:space-between"><div class="mn">${d}</div>${ct?`<div class="mct">${ct}</div>`:''}</div><div class="ml">${bars}</div></div>`;
+}
+const rem=(7-((startWd+dim)%7))%7;
+for(let i=1;i<=rem;i++)mgHTML+=`<div class="mc mt"><div class="mn">${i}</div></div>`;
+document.getElementById('mg').innerHTML=mgHTML;
+function openMonthDay(d,ct){if(ct===0){toast(`${d} ${mos[mo]} · libre`);openM('mrdv');}else{toast(`${d} ${mos[mo]} · ${ct} RDV`);switchV('dy');}}
+
+// RDV DATA
+const rdata={
+  karim:{n:'Karim B.',tag:'Régulier',m:'+216 50 391 274 · 12 visites · 280 DT',tm:'9h00 · 30 min',dt:"Aujourd'hui",sv:'Coupe + Barbe',pr:'25 DT',sr:'En salon'},
+  yassine:{n:'Yassine',tag:'Régulier',m:'+216 99 612 003 · 9 visites · 195 DT',tm:'9h30 · 20 min',dt:"Aujourd'hui",sv:'Coupe simple',pr:'15 DT',sr:'En salon'},
+  mohamed:{n:'Mohamed S.',tag:'VIP',m:'+216 22 145 678 · 24 visites · 620 DT',tm:'10h30 · 40 min',dt:"Aujourd'hui",sv:'Dégradé + Barbe + Soin',pr:'35 DT',sr:'Page publique'},
+  akram:{n:'Akram L.',tag:'Nouveau',m:'+216 56 904 411 · 1 visite · 25 DT',tm:'11h15 · 30 min',dt:"Aujourd'hui",sv:'Coupe + Barbe',pr:'25 DT',sr:'★ WhatsApp IA'},
+  nizar:{n:'Nizar',tag:'Régulier',m:'+216 55 218 700 · 5 visites · 60 DT',tm:'11h45 · 15 min',dt:"Aujourd'hui",sv:'Coupe enfant',pr:'12 DT',sr:'En salon'},
+  achraf:{n:'Achraf D.',tag:'Régulier',m:'+216 24 778 105 · 7 visites · 145 DT',tm:'14h00 · 30 min',dt:"Aujourd'hui",sv:'Coupe + Barbe',pr:'25 DT',sr:'En salon'},
+  houssem:{n:'Houssem F.',tag:'Régulier',m:'+216 95 226 174 · 6 visites · 120 DT',tm:'14h30 · 25 min',dt:"Aujourd'hui",sv:'Dégradé',pr:'20 DT',sr:'En salon'},
+  sami:{n:'Sami K.',tag:'VIP',m:'+216 27 882 401 · 18 visites · 475 DT',tm:'15h30 · 50 min',dt:"Aujourd'hui",sv:'Coupe + Barbe + Soin',pr:'40 DT',sr:'Page publique'},
+  hamza:{n:'Hamza T.',tag:'Nouveau',m:'+216 53 994 318 · 1 visite · 15 DT',tm:'16h30 · 20 min',dt:"Aujourd'hui",sv:'Coupe simple',pr:'15 DT',sr:'★ WhatsApp IA'},
+  slim:{n:'Slim K.',tag:'Régulier',m:'+216 28 105 778 · 8 visites · 215 DT',tm:'17h00 · 30 min',dt:"Aujourd'hui",sv:'Dégradé + Barbe',pr:'30 DT',sr:'En salon'},
+  bilel:{n:'Bilel T.',tag:'Nouveau',m:'+216 21 458 902 · 1 visite · 25 DT',tm:'18h30 · 30 min',dt:"Aujourd'hui · il y a 4 min",sv:'Coupe + Barbe',pr:'25 DT',sr:'★ WhatsApp IA'}
+};
+document.querySelectorAll('.rdv[data-r]').forEach(el=>el.addEventListener('click',()=>{
+  const r=rdata[el.dataset.r];if(!r)return;
+  setModal(r.n,r.tag,r.m,r.tm,r.dt,r.sv,r.pr,r.sr);openM('mrdvd');
+}));
+function openRdvSimple(n,s,t){setModal(n,'Client',t,'Semaine',s,s,'— DT','Vue semaine');openM('mrdvd');}
+function setModal(n,tag,m,tm,dt,sv,pr,sr){
+  document.getElementById('rdav').textContent=n.split(' ').map(x=>x[0]).slice(0,2).join('');
+  const tc=tag==='VIP'?'tvip':(tag.includes('Nouveau')?'ct n':'ct r');
+  document.getElementById('rdn').innerHTML=`${n} <span class="${tc}">${tag}</span>`;
+  document.getElementById('rdm').textContent=m;
+  document.getElementById('rdtm').textContent=tm;
+  document.getElementById('rddt').textContent=dt;
+  document.getElementById('rdsv').textContent=sv;
+  document.getElementById('rdpr').textContent=pr;
+  document.getElementById('rdsr').textContent=sr;
+}
+function openClient(n,init,ph,tag,vis,last,total){
+  setModal(n,tag,`${ph} · ${vis} visites · dernière ${last}`,`Dernière : ${last}`,'Fiche client','Voir historique',total,'Fiche client');openM('mrdvd');
+}
+
+// MODALS
+function openM(id){document.getElementById(id).classList.add('show')}
+function closeM(){document.querySelectorAll('.mbd').forEach(m=>m.classList.remove('show'))}
+document.querySelectorAll('.mbd').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeM()}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();closeNS();closeND();}});
+
+// NOTIF mobile sheet
+const ns=document.getElementById('nsheet');
+document.getElementById('nbtn-m').addEventListener('click',e=>{e.stopPropagation();ns.classList.toggle('show')});
+function closeNS(){ns.classList.remove('show')}
+
+// NOTIF desktop dropdown
+const ndd=document.getElementById('nd-d');
+const nbtnd=document.getElementById('nbtn-d');
+if(nbtnd){nbtnd.addEventListener('click',e=>{e.stopPropagation();ndd.classList.toggle('show')});}
+document.addEventListener('click',()=>{if(ndd)ndd.classList.remove('show');});
+if(ndd)ndd.addEventListener('click',e=>e.stopPropagation());
+function closeND(){if(ndd)ndd.classList.remove('show')}
+
+// AI TOGGLE
+document.getElementById('aitg').addEventListener('click',function(){this.classList.toggle('off');toast(this.classList.contains('off')?'IA désactivée':'IA réactivée');});
+
+// FILTER CHIPS
+document.querySelectorAll('.fch').forEach(c=>c.addEventListener('click',()=>{document.querySelectorAll('.fch').forEach(x=>x.classList.remove('active'));c.classList.add('active');toast(`Filtre · ${c.textContent}`);}));
+
+// TOAST
+let tt;
+function toast(msg){
+  const tk=document.getElementById('tk');document.getElementById('tktxt').textContent=msg;
+  tk.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>tk.classList.remove('show'),2400);
+}
+</script>
+</body>
+</html>
